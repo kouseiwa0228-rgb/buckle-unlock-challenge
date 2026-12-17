@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>バックル解除チャレンジ</title>
+<style>
+body {
+  background: #172033;
+  color: white;
+  font-family: sans-serif;
+  text-align: center;
+  padding: 20px;
+}
+.game {
+  max-width: 420px;
+  margin: 30px auto;
+  background: #263650;
+  padding: 25px;
+  border-radius: 20px;
+}
+button {
+  border: none;
+  border-radius: 15px;
+  padding: 18px 30px;
+  font-size: 20px;
+  cursor: pointer;
+  margin: 10px;
+}
+#tap {
+  background: #38bdf8;
+  color: #102033;
+  width: 85%;
+  height: 110px;
+  font-weight: bold;
+  font-size: 25px;
+}
+#start { background: #4ade80; }
+#status { font-size: 22px; }
+</style>
+</head>
+<body>
+<div class="game">
+  <h1>🔓 バックル解除チャレンジ</h1>
+  <h2 id="level">LEVEL 1</h2>
+  <p id="target">目標：10回タップ</p>
+  <h2>残り時間</h2>
+  <div id="time">10.0秒</div>
+  <h2>タップ回数</h2>
+  <div id="count">0</div>
+  <p id="status">スタートして挑戦しよう！</p>
+  <button id="start" onclick="startGame()">START</button>
+  <br>
+  <button id="tap" onclick="tapGame()" disabled>タップ！</button>
+</div>
+
+<script>
+let level = 1;
+let count = 0;
+let time = 10;
+let timer;
+let playing = false;
+
+function targetCount() {
+  return level * 10;
+}
+
+function startGame() {
+  clearInterval(timer);
+  count = 0;
+  time = 10;
+  playing = true;
+
+  document.getElementById("level").textContent =
+    "LEVEL " + level;
+  document.getElementById("target").textContent =
+    "目標：" + targetCount() + "回タップ";
+  document.getElementById("count").textContent = count;
+  document.getElementById("time").textContent = "10.0秒";
+  document.getElementById("status").textContent =
+    "急いでタップしよう！";
+
+  document.getElementById("tap").disabled = false;
+
+  timer = setInterval(() => {
+    time -= 0.1;
+    document.getElementById("time").textContent =
+      Math.max(0, time).toFixed(1) + "秒";
+
+    if (time <= 0) {
+      finishGame(false);
+    }
+  }, 100);
+}
+
+function tapGame() {
+  if (!playing) return;
+
+  count++;
+  document.getElementById("count").textContent = count;
+
+  if (count >= targetCount()) {
+    finishGame(true);
+  }
+}
+
+function finishGame(success) {
+  playing = false;
+  clearInterval(timer);
+  document.getElementById("tap").disabled = true;
+
+  if (success) {
+    document.getElementById("status").textContent =
+      "🎉 LEVEL " + level + " クリア！";
+
+    if (level < 5) {
+      level++;
+      document.getElementById("start").textContent =
+        "NEXT LEVEL";
+    } else {
+      document.getElementById("status").textContent =
+        "🏆 全レベル制覇！おめでとう！";
+      level = 1;
+      document.getElementById("start").textContent =
+        "もう一度挑戦";
+    }
+  } else {
+    document.getElementById("status").textContent =
+      "時間切れ！もう一度挑戦しよう！";
+    document.getElementById("start").textContent =
+      "RETRY";
+  }
+}
+</script>
+</body>
+</html>
